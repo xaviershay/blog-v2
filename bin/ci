@@ -1,0 +1,30 @@
+#!/bin/bash
+#
+# Build the site, serve it locally, and run the specs against it.
+
+set -euo pipefail
+
+PORT=4001
+TIMEOUT=${SERVER_TIMEOUT:-30}
+
+bin/build
+
+bin/serve &
+server_pid=$!
+trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+# Wait for the server to listen on its port, bailing early if it dies.
+deadline=$((SECONDS + TIMEOUT))
+until (exec 3<>"/dev/tcp/127.0.0.1/$PORT") 2>/dev/null; do
+  if ! kill -0 "$server_pid" 2>/dev/null; then
+    echo "Server exited before listening on port $PORT" >&2
+    exit 1
+  fi
+  if (( SECONDS >= deadline )); then
+    echo "Timed out after ${TIMEOUT}s waiting for port $PORT" >&2
+    exit 1
+  fi
+  sleep 0.2
+done
+
+bin/test-local
