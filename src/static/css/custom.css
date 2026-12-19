@@ -94,6 +94,29 @@ header.page-header > nav p {
     height: 0;
     overflow: hidden;
 }
+.embed-youtube.portrait {
+    padding: 0;
+    height: auto;
+    aspect-ratio: 9 / 16;
+}
+/* Portrait embed on its own: don't fill the full column width. */
+figure:not([class^='image-strip']) > .embed-youtube.portrait {
+    width: 50%;
+    margin: 0 auto;
+}
+/* Embeds inside an image strip sit inline alongside images. */
+figure[class^='image-strip'] > .embed-youtube {
+    display: inline-block;
+}
+.image-strip > .embed-youtube { width: 49%; }
+.image-strip-2-to-1 > .embed-youtube:nth-child(1) { width: 63%; }
+.image-strip-2-to-1 > .embed-youtube:nth-child(2) { width: 35.5%; }
+.image-strip-1-to-2 > .embed-youtube:nth-child(1) { width: 35.5%; }
+.image-strip-1-to-2 > .embed-youtube:nth-child(2) { width: 63%; }
+.image-strip-1-to-3 > .embed-youtube:nth-child(1) { width: 27%; }
+.image-strip-1-to-3 > .embed-youtube:nth-child(2) { width: 72%; }
+.image-strip-3-to-1 > .embed-youtube:nth-child(1) { width: 75%; }
+.image-strip-3-to-1 > .embed-youtube:nth-child(2) { width: 24%; }
 .embed-youtube iframe,
 .embed-youtube object,
 .embed-youtube embed {

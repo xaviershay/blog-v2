@@ -68,15 +68,35 @@ class Kramdown::Converter::PostHtml < Kramdown::Converter::Html
       caption = title.length > 0 ? "<figcaption>#{title}</figcaption>" : ""
       id = href.split('/').last
       id = id.split('=').last # account for watch= style urls
+      # Shorts are portrait, so need different proportions.
+      classes = ['embed-youtube']
+      classes << 'portrait' if href.include?('/shorts/')
 
-      <<-HTML
-        <figure>
-          <div class='embed-youtube'>
+      embed = <<-HTML
+          <div class='#{classes.join(' ')}'>
             <iframe width="560" height="315" src="https://www.youtube.com/embed/#{id}" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
           </div>
-          #{caption}
-        </figure>
       HTML
+
+      if @in_figure
+        # Already inside a figure (e.g. an image strip), so embed inline
+        # alongside sibling images rather than as a separate figure.
+        embed.strip
+      else
+        <<-HTML
+          <figure>
+            #{embed.strip}
+            #{caption}
+          </figure>
+        HTML
+      end
+    when "figure"
+      begin
+        was_in_figure, @in_figure = @in_figure, true
+        super
+      ensure
+        @in_figure = was_in_figure
+      end
     when "x-reading-graphs"
       book_data = options.fetch(:book_data)
       year = el.attr['year']

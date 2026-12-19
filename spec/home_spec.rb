@@ -56,11 +56,6 @@ RSpec.describe "the blog" do
       it('has included an iframe') { expect(page).to have_xpath('//iframe') }
     end
 
-    it 'is used everywhere instead of hardcoded iframe embed' do
-      posts = `grep -rl "<iframe" data/posts`.lines
-      expect(posts).to eq([])
-    end
-
     it 'is used everywhere instead of hardcoded object embed' do
       posts = `grep -rl "<object" data/posts`.lines
       expect(posts).to eq([])

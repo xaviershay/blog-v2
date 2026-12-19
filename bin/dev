@@ -1,0 +1,41 @@
+#!/bin/bash
+#
+# Build, serve, and rebuild whenever the given file changes.
+#
+#   bin/dev data/posts/2026-12-05-trip-report-bhutan.md
+
+set -u
+
+if [ $# -ne 1 ] || [ ! -f "$1" ]; then
+  echo "Usage: bin/dev <filename>" >&2
+  exit 1
+fi
+
+file="$1"
+cd "$(dirname "$0")/.."
+
+# Modification time, GNU stat (Linux) with fallback to BSD stat (macOS).
+mtime() {
+  stat -c %Y "$1" 2>/dev/null || stat -f %m "$1"
+}
+
+bin/build
+
+bin/serve &
+server_pid=$!
+trap 'kill $server_pid 2>/dev/null; exit' INT TERM EXIT
+
+echo "Watching $file for changes (Ctrl-C to stop)"
+last=$(mtime "$file")
+while kill -0 $server_pid 2>/dev/null; do
+  sleep 1
+  current=$(mtime "$file" 2>/dev/null) || continue
+  if [ "$current" != "$last" ]; then
+    last=$current
+    echo "$file changed, rebuilding..."
+    bin/build
+  fi
+done
+
+echo "Server exited" >&2
+exit 1
